@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6f2">
-  <title>ToDolist — Focus on what matters</title>
+  <title>To Do List — Focus on what matters</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,7 +14,7 @@
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="m6 12.5 4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
-        Daymark
+        To Do List
       </div>
       <div class="local-note">Saved on this device</div>
     </header>
@@ -87,6 +87,45 @@
       </aside>
     </div>
   </main>
+
+  <dialog class="timer-dialog" id="timer-dialog" aria-labelledby="timer-dialog-title">
+    <div id="timer-question">
+      <p class="dialog-eyebrow">Focus session complete</p>
+      <h2 id="timer-dialog-title">Did you finish your task?</h2>
+      <p class="dialog-task" id="timer-dialog-task"></p>
+      <div class="dialog-actions">
+        <button class="primary-button" id="task-finished" type="button">Yes, I finished</button>
+        <button class="secondary-button" id="task-not-finished" type="button">Not yet</button>
+      </div>
+    </div>
+    <div id="timer-extension" hidden>
+      <p class="dialog-eyebrow">No rush</p>
+      <h2>Add a little more time?</h2>
+      <p class="dialog-description">Choose how many minutes you need to keep going.</p>
+      <label class="sr-only" for="extra-time-input">Extra time in minutes</label>
+      <div class="extra-time-wrap">
+        <input id="extra-time-input" type="number" min="1" max="240" value="5">
+        <span>minutes</span>
+      </div>
+      <div class="dialog-actions">
+        <button class="primary-button" id="add-extra-time" type="button">Add time</button>
+        <button class="secondary-button" id="back-to-question" type="button">Go back</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="celebration" id="celebration" aria-live="polite" aria-atomic="true" hidden>
+    <div class="celebration-card">
+      <p>Good job, you did amazing!</p>
+      <button type="button" id="dismiss-celebration" aria-label="Dismiss celebration">×</button>
+    </div>
+    <div class="flower-rain" id="flower-rain" aria-hidden="true"></div>
+  </div>
+
+  <footer class="site-footer">
+    <span>Made with care by <strong>Omar Lasheen</strong></span>
+    <a href="https://www.instagram.com/omarlasheen11/" target="_blank" rel="noopener noreferrer">Visit my profile</a>
+  </footer>
 
   <script src="script.js" defer></script>
 </body>

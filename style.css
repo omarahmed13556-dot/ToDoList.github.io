@@ -211,6 +211,38 @@
     .tip strong { color: #535f57; font-weight: 680; }
     .storage-message { min-height: 17px; margin: 12px 2px 0; color: #a44c3d; font-size: 11px; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .site-footer { display: flex; justify-content: center; gap: 7px; padding-top: 28px; color: var(--muted); font-size: 12px; }
+    .site-footer strong { color: var(--ink); font-weight: 650; }
+    .site-footer a { color: var(--green); text-decoration: none; }
+    .site-footer a:hover { color: var(--green-dark); text-decoration: underline; }
+    .timer-dialog {
+      width: min(420px, calc(100% - 32px));
+      padding: 28px;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 24px 80px rgba(27, 44, 35, .2);
+    }
+    .timer-dialog::backdrop { background: rgba(25, 39, 32, .38); backdrop-filter: blur(3px); }
+    .timer-dialog h2 { margin: 0; font-size: 24px; letter-spacing: -.04em; }
+    .dialog-eyebrow { margin: 0 0 9px; color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .dialog-task, .dialog-description { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+    .dialog-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+    .secondary-button { min-height: 44px; padding: 0 15px; color: var(--ink); background: #f2f5f1; border: 0; border-radius: 10px; font-size: 13px; font-weight: 650; cursor: pointer; }
+    .secondary-button:hover { background: #e8eee8; }
+    .extra-time-wrap { display: flex; align-items: center; gap: 10px; margin-top: 18px; color: var(--muted); font-size: 13px; }
+    .extra-time-wrap input { width: 90px; height: 44px; padding: 0 12px; background: #f8f9f6; border: 1px solid var(--line); border-radius: 9px; }
+    .celebration { position: fixed; z-index: 5; inset: 0; overflow: hidden; pointer-events: none; }
+    .celebration-card { position: absolute; z-index: 2; top: 24px; left: 50%; display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 20px; color: #245c47; background: #fff; border: 1px solid #dcebe0; border-radius: 14px; box-shadow: 0 12px 38px rgba(35, 54, 45, .16); transform: translateX(-50%); animation: celebration-pop .35s ease-out both; }
+    .celebration-card p { margin: 0; font-size: 15px; font-weight: 750; white-space: nowrap; }
+    .celebration-card button { width: 28px; height: 28px; color: var(--muted); background: #f3f6f2; border: 0; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer; pointer-events: auto; }
+    .flower-rain { position: absolute; inset: 0; overflow: hidden; }
+    .falling-flower { position: absolute; top: -40px; color: #72a883; font-size: 22px; opacity: 0; animation-name: flower-fall; animation-timing-function: linear; animation-fill-mode: both; }
+    .falling-flower:nth-child(3n) { color: #d998b0; }
+    .falling-flower:nth-child(3n + 1) { color: #e3b46b; }
+    @keyframes flower-fall { 0% { opacity: 0; transform: translate3d(0, -5vh, 0) rotate(0deg); } 12% { opacity: .9; } 100% { opacity: 0; transform: translate3d(35px, 110vh, 0) rotate(420deg); } }
+    @keyframes celebration-pop { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
     @media (max-width: 720px) {
       .shell { width: min(100% - 28px, 540px); padding-top: 22px; }
       .topbar { margin-bottom: 38px; }
@@ -226,6 +258,7 @@
       .timer-buttons { margin-top: 12px; }
       .timer-caption { margin-top: 8px; }
       .tip { margin-top: 2px; }
+      .site-footer { flex-wrap: wrap; padding-top: 22px; }
     }
     @media (max-width: 430px) {
       .shell { width: calc(100% - 22px); }
@@ -241,4 +274,6 @@
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      .falling-flower { animation-duration: .01ms !important; }
+      .celebration-card { animation: none; }
     }

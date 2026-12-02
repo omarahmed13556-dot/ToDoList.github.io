@@ -19,6 +19,44 @@
       var captionElement = document.getElementById("timer-caption");
       var progressElement = document.getElementById("progress-fill");
       var progressTrack = document.querySelector(".progress-track");
+      var timerDialog = document.getElementById("timer-dialog");
+      var timerQuestion = document.getElementById("timer-question");
+      var timerExtension = document.getElementById("timer-extension");
+      var timerDialogTask = document.getElementById("timer-dialog-task");
+      var extraTimeInput = document.getElementById("extra-time-input");
+      var pendingCompletionId = null;
+      var celebrationTimeout = null;
+      var audioContext = null;
+
+      function prepareAudio() {
+        var AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextConstructor) return;
+        if (!audioContext) audioContext = new AudioContextConstructor();
+        if (audioContext.state === "suspended") audioContext.resume();
+      }
+
+      function playTimerAlert() {
+        var AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextConstructor) return;
+        if (!audioContext) audioContext = new AudioContextConstructor();
+        if (audioContext.state === "suspended") audioContext.resume();
+
+        var now = audioContext.currentTime;
+        [660, 880, 660].forEach(function (frequency, index) {
+          var start = now + index * 0.24;
+          var oscillator = audioContext.createOscillator();
+          var gain = audioContext.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(frequency, start);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(0.16, start + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start(start);
+          oscillator.stop(start + 0.19);
+        });
+      }
 
       function getRemaining(task) {
         if (task.running && task.endsAt) {
@@ -212,6 +250,57 @@
         }
       }
 
+      function showTimerPrompt(task) {
+        pendingCompletionId = task.id;
+        timerDialogTask.textContent = "“" + task.title + "”";
+        timerQuestion.hidden = false;
+        timerExtension.hidden = true;
+        playTimerAlert();
+        timerDialog.showModal();
+      }
+
+      function finishTask() {
+        var task = tasks.find(function (item) { return item.id === pendingCompletionId; });
+        if (!task) return;
+        task.completed = true;
+        task.running = false;
+        task.endsAt = null;
+        task.remainingSeconds = 0;
+        if (selectedTaskId === task.id) selectedTaskId = null;
+        pendingCompletionId = null;
+        saveTasks();
+        renderList();
+        timerDialog.close();
+        celebrate();
+      }
+
+      function celebrate() {
+        var celebration = document.getElementById("celebration");
+        var flowerRain = document.getElementById("flower-rain");
+        var flowers = ["✿", "❀", "✽", "❁"];
+        flowerRain.replaceChildren();
+        for (var index = 0; index < 24; index += 1) {
+          var flower = document.createElement("span");
+          flower.className = "falling-flower";
+          flower.textContent = flowers[index % flowers.length];
+          flower.style.left = (Math.random() * 100) + "%";
+          flower.style.animationDelay = (Math.random() * 2.5) + "s";
+          flower.style.animationDuration = (3.5 + Math.random() * 2.5) + "s";
+          flowerRain.appendChild(flower);
+        }
+        celebration.hidden = false;
+        if (celebrationTimeout !== null) window.clearTimeout(celebrationTimeout);
+        celebrationTimeout = window.setTimeout(dismissCelebration, 7000);
+      }
+
+      function dismissCelebration() {
+        document.getElementById("celebration").hidden = true;
+        if (celebrationTimeout !== null) {
+          window.clearTimeout(celebrationTimeout);
+          celebrationTimeout = null;
+        }
+      }
+
       function startTick() {
         stopTick();
         tickHandle = window.setInterval(function () {
@@ -236,6 +325,7 @@
             saveTasks();
             renderList();
             captionElement.textContent = "Focus session complete. Take a short break.";
+            showTimerPrompt(running);
           }
         }, 1000);
       }
@@ -243,6 +333,7 @@
       function selectTask(id) {
         var chosen = tasks.find(function (task) { return task.id === id; });
         if (!chosen || chosen.completed) return;
+        prepareAudio();
         tasks.forEach(function (task) {
           if (task.running) {
             task.remainingSeconds = getRemaining(task);
@@ -327,6 +418,7 @@
           selected.endsAt = null;
           stopTick();
         } else {
+          prepareAudio();
           if (selected.remainingSeconds <= 0) selected.remainingSeconds = selected.minutes * 60;
           tasks.forEach(function (task) {
             if (task.running) {
@@ -369,6 +461,54 @@
         saveTasks();
         renderList();
       });
+
+      document.getElementById("task-finished").addEventListener("click", finishTask);
+
+      document.getElementById("task-not-finished").addEventListener("click", function () {
+        timerQuestion.hidden = true;
+        timerExtension.hidden = false;
+        extraTimeInput.value = "5";
+        extraTimeInput.focus();
+      });
+
+      document.getElementById("back-to-question").addEventListener("click", function () {
+        timerExtension.hidden = true;
+        timerQuestion.hidden = false;
+        document.getElementById("task-not-finished").focus();
+      });
+
+      document.getElementById("add-extra-time").addEventListener("click", function () {
+        var minutes = Number(extraTimeInput.value);
+        if (!Number.isInteger(minutes) || minutes < 1 || minutes > 240) {
+          extraTimeInput.setCustomValidity("Choose between 1 and 240 minutes.");
+          extraTimeInput.reportValidity();
+          extraTimeInput.focus();
+          return;
+        }
+        extraTimeInput.setCustomValidity("");
+        var task = tasks.find(function (item) { return item.id === pendingCompletionId; });
+        if (!task) {
+          timerDialog.close();
+          pendingCompletionId = null;
+          return;
+        }
+        prepareAudio();
+        task.remainingSeconds = minutes * 60;
+        task.running = true;
+        task.endsAt = Date.now() + task.remainingSeconds * 1000;
+        selectedTaskId = task.id;
+        pendingCompletionId = null;
+        saveTasks();
+        timerDialog.close();
+        renderList();
+        startTick();
+      });
+
+      extraTimeInput.addEventListener("input", function () {
+        extraTimeInput.setCustomValidity("");
+      });
+
+      document.getElementById("dismiss-celebration").addEventListener("click", dismissCelebration);
 
       tasks = loadTasks();
       var restoredRunningTask = activeTask();
